@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>米津風互動歌詞學習站 — Scrollytelling 雙音源雛形</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-from: #0f172a;
+      --bg-via: #1e293b;
+      --bg-to: #0f172a;
+      --accent: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+      margin: 0;
+      color: #f8fafc;
+      background: #0b1120;
+      overflow-x: hidden;
+    }
+
+    /* Scrollytelling dynamic background */
+    #scene-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: radial-gradient(circle at 20% 20%, var(--bg-via), transparent 55%),
+                  linear-gradient(155deg, var(--bg-from) 0%, var(--bg-to) 100%);
+      transition: background 1.1s ease, filter 1.1s ease;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Ruby (Furigana) typography */
+    ruby {
+      ruby-align: center;
+      ruby-position: over;
+    }
+
+    rt {
+      font-size: 0.48em;
+      font-weight: 500;
+      color: #cbd5e1;
+      letter-spacing: 0.04em;
+      user-select: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .hide-furigana rt {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hide-translation .lyric-zh {
+      display: none;
+    }
+
+    /* Lyric line states (Apple Music inspired) */
+    .lyric-line {
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.42s ease,
+                  filter 0.42s ease,
+                  background-color 0.3s ease;
+      opacity: 0.42;
+      filter: blur(0.6px);
+      transform: scale(0.97);
+      transform-origin: left center;
+      cursor: pointer;
+    }
+
+    .lyric-line:hover {
+      opacity: 0.85;
+      filter: blur(0px);
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .lyric-line.is-active {
+      opacity: 1;
+      filter: blur(0px);
+      transform: scale(1.03);
+      background-color: rgba(255, 255, 255, 0.09);
+      border-left: 3px solid var(--accent);
+    }
+
+    .lyric-line.is-active rt {
+      color: var(--accent);
+    }
+
+    /* Animated SVG illustrations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(3deg); }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.96); opacity: 0.45; }
+      50% { transform: scale(1.06); opacity: 0.85; }
+    }
+
+    @keyframes waveSlide {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(-18px); }
+      100% { transform: translateX(0); }
+    }
+
+    .anim-float {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    .anim-pulse {
+      animation: pulseRing 4.5s ease-in-out infinite;
+    }
+
+    .anim-wave {
+      animation: waveSlide 7s ease-in-out infinite;
+    }
+
+    /* Custom scrollbar */
+    .lyrics-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .lyrics-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .lyrics-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="scene-bg"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Top Navigation & Controls -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-950/65 border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300 font-bold text-sm border border-amber-300/30">米</span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">米津風互動歌詞學習站 <span class="text-xs font-normal text-amber-300/90 ml-1">v1.2</span></h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">振假名 × 中文翻譯 × LRC 匯入與時間軸微調 × Scrollytelling</p>
+        </div>
+      </div>
+
+      <!-- Source Switcher & Learning Toggles -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg bg-slate-900/90 p-1 border border-white/10" role="group" aria-label="音源切換">
+          <button id="btn-source-local" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white transition">本機音檔</button>
+          <button id="btn-source-demo" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white transition">示範計時</button>
+          <button id="btn-source-yt" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md bg-amber-400 text-slate-950 transition">YouTube</button>
+          <button id="btn-source-apple" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white transition">Apple Music</button>
+        </div>
+
+        <button id="btn-toggle-furigana" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white/10 hover:bg-white/15 text-amber-200 border border-white/10 transition">
+          振假名：開
+        </button>
+        <button id="btn-toggle-zh" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white/10 hover:bg-white/15 text-sky-200 border border-white/10 transition">
+          中文：開
+        </button>
+        <button id="btn-toggle-sync-edit" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white/10 hover:bg-white/15 text-violet-200 border border-white/10 transition">
+          校對時間軸：關
+        </button>
+        <button id="btn-open-editor" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 transition">
+          + 上傳 / 匯入 LRC
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Left Column: Song Selector, Player & Scrollytelling Illustration Stage -->
+    <section class="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-20">
+      <!-- Song Selector -->
+      <div class="rounded-2xl bg-slate-900/65 backdrop-blur-md border border-white/10 p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">曲目庫</span>
+          <span id="scene-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25">Intro ・ 序章</span>
+        </div>
+        <div id="song-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 max-h-44 overflow-y-auto lyrics-scroll pr-1"></div>
+      </div>
+
+      <!-- Dual-Source Player Card -->
+      <div class="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-white/10 p-4 shadow-xl">
+        <!-- Source-specific area -->
+        <div id="panel-local" class="hidden mb-3">
+          <div class="rounded-xl bg-sky-500/10 border border-sky-400/25 p-3">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-semibold text-sky-200">本機音檔播放器（MP3 / M4A / WAV）</span>
+              <label class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer shrink-0 transition">
+                選擇音檔
+                <input id="local-audio-input" type="file" accept="audio/*" class="hidden" />
+              </label>
+            </div>
+            <p id="local-audio-name" class="text-[11px] text-slate-300 truncate">尚未選擇音檔（選入後即可直接在預覽視窗聽到真實聲音並同步歌詞）</p>
+            <audio id="local-audio-el" class="w-full h-8 mt-2 hidden" controls></audio>
+          </div>
+        </div>
+
+        <div id="panel-demo" class="hidden mb-3">
+          <div class="flex items-center justify-between text-xs text-slate-300 mb-2">
+            <span>模擬播放器（Web Audio 輕音階）</span>
+            <button id="btn-mute-synth" type="button" class="text-amber-300 hover:underline">音效：開</button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            可離線測試「暫停時點擊歌詞直接跳轉並播放」、「自動跟唱捲動」與「背景段落切換」。
+          </p>
+        </div>
+
+        <div id="panel-yt" class="mb-3">
+          <div class="flex gap-2 mb-2">
+            <input id="input-yt-id" type="text" value="hvZe_uu_u9A" placeholder="貼上 YouTube 網址或影片 ID（如 hvZe_uu_u9A）" class="flex-1 min-w-0 px-3 py-1.5 text-xs rounded-lg bg-slate-950/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <button id="btn-load-yt" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-red-500 hover:bg-red-600 text-white transition shrink-0">載入</button>
+          </div>
+          <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-950 border border-white/10 relative">
+            <div id="yt-player-mount" class="w-full h-full"></div>
+            <div id="yt-fallback-notice" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-slate-950/95">
+              <p class="text-xs font-semibold text-amber-300 mb-1">此對話預覽視窗無法播放 YouTube</p>
+              <p class="text-[11px] text-slate-300 leading-relaxed">預覽環境基於安全隔離會阻擋 YouTube 連線。請點上方「本機音檔」測試真實聲音同步，或下載此 HTML 放到免費網頁空間（如 Netlify Drop / GitHub Pages）即可正常播 YouTube！</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-apple" class="hidden mb-3">
+          <div class="rounded-xl bg-gradient-to-br from-rose-500/20 to-slate-900 border border-rose-400/25 p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-rose-200">Apple Music MusicKit JS 串接區</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-200">需 Developer Token</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed mb-2">
+              正式版會在此掛載 Apple Music 授權登入與 <code class="text-rose-200">MusicKit.getInstance()</code>。目前雛形以計時器模擬 Apple Music 的「點擊歌詞即播」體驗。
+            </p>
+            <div class="flex gap-2">
+              <input id="input-apple-id" type="text" placeholder="Apple Music Song ID（選填）" class="flex-1 min-w-0 px-2.5 py-1 text-xs rounded-lg bg-slate-950/80 border border-white/15 text-white" />
+              <button id="btn-apple-sim" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-500 hover:bg-rose-600 text-white transition shrink-0">套用模擬</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unified Transport Controls -->
+        <div class="flex items-center gap-3 mb-2">
+          <button id="btn-play-pause" type="button" class="h-10 w-10 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold flex items-center justify-center transition shadow-lg shrink-0" aria-label="播放或暫停">
+            ▶
+          </button>
+          <div class="flex-1 min-w-0">
+            <input id="seek-bar" type="range" min="0" max="165" step="0.1" value="0" class="w-full accent-amber-400 cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-0.5 tabular-nums">
+              <span id="time-current">00:00</span>
+              <span id="time-total">02:45</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sync Mode Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px]">
+          <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
+            <input id="chk-auto-scroll" type="checkbox" checked class="accent-amber-400 rounded" />
+            <span>唱到哪自動滑到哪</span>
+          </label>
+          <button id="btn-resync-scroll" type="button" class="hidden px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30 hover:bg-amber-400/30 transition">
+            回到目前唱到這句
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollytelling Dynamic SVG Illustration Stage -->
+      <div class="rounded-2xl bg-slate-900/55 backdrop-blur-md border border-white/10 p-4 relative overflow-hidden min-h-[160px] flex items-center justify-between gap-4">
+        <div class="z-10 max-w-[60%]">
+          <p class="text-[11px] uppercase tracking-widest text-amber-300/80 mb-1">Scrollytelling 視覺舞台</p>
+          <h2 id="stage-title" class="text-base font-bold text-white mb-1">黃色幽靈的夜色</h2>
+          <p id="stage-desc" class="text-xs text-slate-300 leading-relaxed">隨著播放進度或上下滑動歌詞，背景色彩、粒子氛圍與右側動態插圖會即時變換。</p>
+        </div>
+        <div id="svg-stage" class="w-28 h-28 shrink-0 flex items-center justify-center"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Interactive Lyrics Stream -->
+    <section class="lg:col-span-7 rounded-2xl bg-slate-900/55 backdrop-blur-md border border-white/10 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-slate-950/40">
+        <div>
+          <h2 id="lyrics-song-title" class="text-base sm:text-lg font-bold text-white">YELLOW GHOST — 米津玄師</h2>
+          <p class="text-xs text-slate-400">提示：暫停時點擊任一句歌詞就會立刻跳轉並開始唱！</p>
+        </div>
+        <span id="scroll-sync-hint" class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-slate-300">自動跟唱中</span>
+      </div>
+
+      <!-- Timecode Adjustment Toolbar (shown when 校對時間軸 is ON) -->
+      <div id="sync-edit-bar" class="hidden px-5 py-2.5 bg-violet-950/50 border-b border-violet-400/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-violet-200 font-medium mr-1">整首平移：</span>
+          <button id="btn-shift-m05" type="button" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white">-0.5s</button>
+          <button id="btn-shift-m01" type="button" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white">-0.1s</button>
+          <button id="btn-shift-p01" type="button" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white">+0.1s</button>
+          <button id="btn-shift-p05" type="button" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white">+0.5s</button>
+        </div>
+        <button id="btn-export-lrc" type="button" class="px-3 py-1 rounded-lg bg-violet-500 hover:bg-violet-400 text-white font-medium transition">
+          匯出調整後 .lrc
+        </button>
+      </div>
+
+      <div id="lyrics-container" class="lyrics-scroll p-4 sm:p-6 space-y-3 max-h-[68vh] overflow-y-auto scroll-smooth">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Upload .lrc / Import Lyrics Modal -->
+  <div id="editor-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-white/15 rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">上傳 .lrc 檔案或匯入歌詞</h3>
+        <button id="btn-close-editor" type="button" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <!-- File Upload Zone -->
+      <div class="rounded-xl border border-dashed border-emerald-400/40 bg-emerald-500/10 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold text-emerald-200">直接從電腦選擇 .lrc 檔案</p>
+          <p class="text-[11px] text-slate-300 mt-0.5">支援標準 <code class="text-amber-300">[mm:ss.xx]</code> 時間軸格式，讀取後會自動填入下方框中。</p>
+        </div>
+        <label class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer shrink-0 transition">
+          選擇 .lrc 檔案
+          <input id="lrc-file-input" type="file" accept=".lrc,.txt" class="hidden" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="custom-title" type="text" placeholder="歌曲名稱（例如：Lemon）" class="px-3 py-2 text-xs rounded-lg bg-slate-950 border border-white/15 text-white" />
+        <input id="custom-yt" type="text" placeholder="對應 YouTube 網址或影片 ID（選填）" class="px-3 py-2 text-xs rounded-lg bg-slate-950 border border-white/15 text-white" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-300 mb-1">LRC 時間軸＋日文原文</label>
+          <textarea id="custom-lyrics-input" rows="7" class="w-full p-2.5 text-xs font-mono rounded-xl bg-slate-950 border border-white/15 text-slate-100 focus:outline-none focus:border-amber-400" placeholder="[00:16.07]さよならするなら"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-300 mb-1">對應中文翻譯（選填，每行對應一句）</label>
+          <textarea id="custom-zh-input" rows="7" class="w-full p-2.5 text-xs rounded-xl bg-slate-950 border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400" placeholder="若要說再見的話&#10;就把那個留下吧"></textarea>
+        </div>
+      </div>
+
+      <div id="editor-error" class="hidden text-xs text-rose-400"></div>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-editor" type="button" class="px-3.5 py-2 text-xs rounded-lg bg-white/10 hover:bg-white/15 text-slate-200">取消</button>
+        <button id="btn-save-custom" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950">新增並立即載入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-300 px-4 py-2 rounded-full bg-slate-800/95 border border-white/15 text-xs text-white shadow-xl"></div>
+
+  <script>
+    // --- 1. Scrollytelling Scene Definitions ---
+    const SCENES = {
+      intro: {
+        badge: 'Intro ・ 序章',
+        title: '黃色幽靈的夜色微光',
+        desc: '深藍夜色中泛起微弱的琥珀光點，適合進入故事前奏。',
+        bgFrom: '#0f172a',
+        bgVia: '#1e293b',
+        bgTo: '#090d16',
+        accent: '#facc15',
+        particleColor: 'rgba(250, 204, 21, 0.55)',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 anim-float">
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#facc15" stroke-opacity="0.25" stroke-width="2" class="anim-pulse"/>
+            <path d="M35 65 C35 42, 85 42, 85 65 C85 88, 35 88, 35 65 Z" fill="#facc15" fill-opacity="0.18" stroke="#fde047" stroke-width="2"/>
+            <path d="M60 45 L60 85 M42 65 L78 65" stroke="#fde047" stroke-opacity="0.6" stroke-width="1.5"/>
+          </svg>`
+      },
+      verse: {
+        badge: 'Verse ・ 主歌敘事',
+        title: '街燈下的藍調倒影',
+        desc: '色調轉為沉靜的靛青與青藍，凸顯漢字與假名的閱讀清晰度。',
+        bgFrom: '#0c1e35',
+        bgVia: '#164e63',
+        bgTo: '#081221',
+        accent: '#38bdf8',
+        particleColor: 'rgba(56, 189, 248, 0.5)',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 anim-wave">
+            <path d="M10 72 Q35 52, 60 72 T110 72" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M10 88 Q35 68, 60 88 T110 88" fill="none" stroke="#7dd3fc" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="60" cy="36" r="12" fill="#38bdf8" fill-opacity="0.25" stroke="#bae6fd" stroke-width="2"/>
+          </svg>`
+      },
+      chorus: {
+        badge: 'Chorus ・ 副歌爆發',
+        title: '記憶與呼吸交錯',
+        desc: '進入副歌情緒高點，背景轉為紫紅暖調，動態幾何與星塵加速流動。',
+        bgFrom: '#2e1065',
+        bgVia: '#701a75',
+        bgTo: '#17092b',
+        accent: '#f472b6',
+        particleColor: 'rgba(244, 114, 182, 0.65)',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 anim-float">
+            <polygon points="60,14 73,44 106,48 81,70 88,102 60,86 32,102 39,70 14,48 47,44" fill="#f472b6" fill-opacity="0.22" stroke="#f9a8d4" stroke-width="2"/>
+            <circle cx="60" cy="60" r="14" fill="#fdf2f8" fill-opacity="0.35"/>
+          </svg>`
+      },
+      outro: {
+        badge: 'Outro ・ 餘韻',
+        title: '落幕後的靜謐微風',
+        desc: '尾奏色彩收斂成溫潤的翡翠夜色，留白收尾。',
+        bgFrom: '#062c24',
+        bgVia: '#115e59',
+        bgTo: '#041411',
+        accent: '#34d399',
+        particleColor: 'rgba(52, 211, 153, 0.5)',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 anim-pulse">
+            <circle cx="60" cy="60" r="34" fill="#34d399" fill-opacity="0.16" stroke="#6ee7b7" stroke-width="2"/>
+            <path d="M40 60 C50 40, 70 40, 80 60 C70 80, 50 80, 40 60 Z" fill="none" stroke="#a7f3d0" stroke-width="2"/>
+          </svg>`
+      }
+    };
+
+    const DEFAULT_SONGS = [
+      {
+        id: 'yellow-ghost',
+        title: 'YELLOW GHOST — 米津玄師',
+        artist: '已綁定你的 LRC 時間軸、振假名與中文翻譯',
+        ytId: 'hvZe_uu_u9A',
+        duration: 165,
+        lines: [
+          { time: 16.07, scene: 'intro', rawJp: 'さよならするなら', rubyHtml: 'さよならするなら', zh: '若要說再見的話' },
+          { time: 17.97, scene: 'intro', rawJp: 'それは置いていってな', rubyHtml: 'それは<ruby>置<rt>お</rt></ruby>いていってな', zh: '就把那個留下吧' },
+          { time: 19.87, scene: 'intro', rawJp: '君が思うより気に入ってんだ', rubyHtml: '<ruby>君<rt>きみ</rt></ruby>が<ruby>思<rt>おも</rt></ruby>うより<ruby>気<rt>き</rt></ruby>に<ruby>入<rt>い</rt></ruby>ってんだ', zh: '其實我比你所想的要更在意啊' },
+          { time: 23.70, scene: 'verse', rawJp: '時間が過ぎたら忘れてしまうよ', rubyHtml: '<ruby>時間<rt>じかん</rt></ruby>が<ruby>過<rt>す</rt></ruby>ぎたら<ruby>忘<rt>わす</rt></ruby>れてしまうよ', zh: '若僅是隨時間流逝 就能淡忘的' },
+          { time: 26.63, scene: 'verse', rawJp: 'うな軽いものならば良かったよな', rubyHtml: 'うな<ruby>軽<rt>かる</rt></ruby>いものならば<ruby>良<rt>よ</rt></ruby>かったよな', zh: '那樣輕巧的東西的話 該有多好啊' },
+          { time: 30.87, scene: 'verse', rawJp: '愛は買えない、いさかいは絶えない、', rubyHtml: '<ruby>愛<rt>あい</rt></ruby>は<ruby>買<rt>か</rt></ruby>えない、いさかいは<ruby>絶<rt>た</rt></ruby>えない、', zh: '愛千金難換 爭執未曾停斷' },
+          { time: 34.83, scene: 'verse', rawJp: '乾ききっていない首の匂い', rubyHtml: '<ruby>乾<rt>かわ</rt></ruby>ききっていない<ruby>首<rt>くび</rt></ruby>の<ruby>匂<rt>にお</rt></ruby>い', zh: '頸間殘留的氣味尚未乾透' },
+          { time: 38.50, scene: 'verse', rawJp: 'いつも救えない、悲しみは癒えない、', rubyHtml: 'いつも<ruby>救<rt>すく</rt></ruby>えない、<ruby>悲<rt>かな</rt></ruby>しみは<ruby>癒<rt>い</rt></ruby>えない、', zh: '救贖遲遲未至 悲傷仍待痊癒' },
+          { time: 42.13, scene: 'verse', rawJp: 'どうしても消えやしない', rubyHtml: 'どうしても<ruby>消<rt>き</rt></ruby>えやしない', zh: '無論如何就是無法消失' },
+          { time: 45.63, scene: 'chorus', rawJp: 'まだ、触らないで、息をしないで、', rubyHtml: 'まだ、<ruby>触<rt>さわ</rt></ruby>らないで、<ruby>息<rt>いき</rt></ruby>をしないで、', zh: '還不要碰我 屏住呼吸' },
+          { time: 49.53, scene: 'chorus', rawJp: '怖がらないで、この目を見つめて', rubyHtml: '<ruby>怖<rt>こわ</rt></ruby>がらないで、この<ruby>目<rt>め</rt></ruby>を<ruby>見<rt>み</rt></ruby>つめて', zh: '別害怕 就這樣看著我的眼睛' },
+          { time: 53.70, scene: 'chorus', rawJp: '震えないで、行き足りないで、', rubyHtml: '<ruby>震<rt>ふる</rt></ruby>えないで、<ruby>行<rt>い</rt></ruby>き<ruby>足<rt>た</rt></ruby>りないで、', zh: '別顫抖——還不夠盡興對吧' },
+          { time: 57.40, scene: 'chorus', rawJp: 'この夜だけ離れないでいて', rubyHtml: 'この<ruby>夜<rt>よる</rt></ruby>だけ<ruby>離<rt>はな</rt></ruby>れないでいて', zh: '今晚就好 不要離開' },
+          { time: 60.60, scene: 'chorus', rawJp: '叶わなかったよな、僕らの願いは', rubyHtml: '<ruby>叶<rt>かな</rt></ruby>わなかったよな、<ruby>僕<rt>ぼく</rt></ruby>らの<ruby>願<rt>ねが</rt></ruby>いは', zh: '沒能實現呢我們的願望' },
+          { time: 80.83, scene: 'verse', rawJp: '思えば初めから決まってたんだろうな', rubyHtml: '<ruby>思<rt>おも</rt></ruby>えば<ruby>初<rt>はじ</rt></ruby>めから<ruby>決<rt>き</rt></ruby>まってたんだろうな', zh: '回想起來或許打從一開始就註定如此了吧' },
+          { time: 84.67, scene: 'verse', rawJp: 'あばらが浮いた君の肌を撫でながら、', rubyHtml: 'あばらが<ruby>浮<rt>う</rt></ruby>いた<ruby>君<rt>きみ</rt></ruby>の<ruby>肌<rt>はだ</rt></ruby>を<ruby>撫<rt>な</rt></ruby>でながら、', zh: '自你肋骨撐浮起的那處膚表撫過' },
+          { time: 88.33, scene: 'verse', rawJp: '最後まで確かめた、僕ら生きてると', rubyHtml: '<ruby>最後<rt>さいご</rt></ruby>まで<ruby>確<rt>たし</rt></ruby>かめた、<ruby>僕<rt>ぼく</rt></ruby>ら<ruby>生<rt>い</rt></ruby>きてると', zh: '確認直到最後 彼此都存活下來' },
+          { time: 92.27, scene: 'verse', rawJp: 'ねえ、なんで二人を認めなかったの', rubyHtml: 'ねえ、なんで<ruby>二人<rt>ふたり</rt></ruby>を<ruby>認<rt>みと</rt></ruby>めなかったの', zh: 'Amen——為什麼不承認那兩人呢' },
+          { time: 98.73, scene: 'verse', rawJp: '犠牲も罪も僕らを表す美しい歌なのに', rubyHtml: '<ruby>犠牲<rt>ぎせい</rt></ruby>も<ruby>罪<rt>つみ</rt></ruby>も<ruby>僕<rt>ぼく</rt></ruby>らを<ruby>表<rt>あらわ</rt></ruby>す<ruby>美<rt>うつく</rt></ruby>しい<ruby>歌<rt>うた</rt></ruby>なのに', zh: '犧牲也好罪孽也好 明明都是描繪我們的美麗歌謠' },
+          { time: 107.03, scene: 'verse', rawJp: '愛は買えない、いさかいは絶えない、', rubyHtml: '<ruby>愛<rt>あい</rt></ruby>は<ruby>買<rt>か</rt></ruby>えない、いさかいは<ruby>絶<rt>た</rt></ruby>えない、', zh: '愛千金難換 爭執未曾停斷' },
+          { time: 110.97, scene: 'verse', rawJp: '乾ききっていない首の匂い', rubyHtml: '<ruby>乾<rt>かわ</rt></ruby>ききっていない<ruby>首<rt>くび</rt></ruby>の<ruby>匂<rt>にお</rt></ruby>い', zh: '頸間殘留的氣味尚未乾透' },
+          { time: 114.67, scene: 'verse', rawJp: 'いつも救えない、悲しみは癒えない、', rubyHtml: 'いつも<ruby>救<rt>すく</rt></ruby>えない、<ruby>悲<rt>かな</rt></ruby>しみは<ruby>癒<rt>い</rt></ruby>えない、', zh: '救贖遲遲未至 悲傷仍待痊癒' },
+          { time: 118.30, scene: 'verse', rawJp: 'どうしても消えやしない', rubyHtml: 'どうしても<ruby>消<rt>き</rt></ruby>えやしない', zh: '無論如何就是無法消失' },
+          { time: 121.83, scene: 'chorus', rawJp: 'まだ、触らないで、息をしないで、', rubyHtml: 'まだ、<ruby>触<rt>さわ</rt></ruby>らないで、<ruby>息<rt>いき</rt></ruby>をしないで、', zh: '還不要 不要碰我 屏住呼吸' },
+          { time: 126.67, scene: 'chorus', rawJp: '怖がらないで、この目を見つめて', rubyHtml: '<ruby>怖<rt>こわ</rt></ruby>がらないで、この<ruby>目<rt>め</rt></ruby>を<ruby>見<rt>み</rt></ruby>つめて', zh: '別害怕 就這樣看著我的眼睛' },
+          { time: 131.77, scene: 'chorus', rawJp: '震えないで、行き足りないで、', rubyHtml: '<ruby>震<rt>ふる</rt></ruby>えないで、<ruby>行<rt>い</rt></ruby>き<ruby>足<rt>た</rt></ruby>りないで、', zh: '別顫抖——還不夠盡興對吧' },
+          { time: 135.43, scene: 'chorus', rawJp: 'この夜だけ離れないでいて', rubyHtml: 'この<ruby>夜<rt>よる</rt></ruby>だけ<ruby>離<rt>はな</rt></ruby>れないでいて', zh: '今晚就好 留在我身邊' },
+          { time: 139.40, scene: 'outro', rawJp: '宙に落ちてったあの花、離れないでいて', rubyHtml: '<ruby>宙<rt>ちゅう</rt></ruby>に<ruby>落<rt>お</rt></ruby>ちてったあの<ruby>花<rt>はな</rt></ruby>、<ruby>離<rt>はな</rt></ruby>れないでいて', zh: '在空中翻飛起舞最終墜入海中的那朵花（不要離開）' },
+          { time: 143.93, scene: 'outro', rawJp: 'いつまでも消えない腕のあざ', rubyHtml: 'いつまでも<ruby>消<rt>き</rt></ruby>えない<ruby>腕<rt>うで</rt></ruby>のあざ', zh: '臂上那道永不褪色的瘀痕' },
+          { time: 146.93, scene: 'outro', rawJp: '次第に影重ねた僕の体、離れないでいて', rubyHtml: '<ruby>次第<rt>しだい</rt></ruby>に<ruby>影<rt>かげ</rt></ruby><ruby>重<rt>かさ</rt></ruby>ねた<ruby>僕<rt>ぼく</rt></ruby>の<ruby>体<rt>からだ</rt></ruby>、<ruby>離<rt>はな</rt></ruby>れないでいて', zh: '我們如屍體般交疊的軀身（不要離開）' },
+          { time: 151.67, scene: 'outro', rawJp: '終わった後のドラマ', rubyHtml: '<ruby>終<rt>お</rt></ruby>わった<ruby>後<rt>あと</rt></ruby>のドラマ', zh: '至少最後還是笑著告別吧' }
+        ]
+      },
+      {
+        id: 'sample-1',
+        title: '雨夜檸檬微光（原創日文學習示範）',
+        artist: '示範曲目 02 ・ 適合離線測試同步效果',
+        ytId: 'SX_ViT4Ra7k',
+        duration: 28,
+        lines: [
+          { time: 0.0, scene: 'intro', rawJp: '雨の夜に傘もささず', rubyHtml: '<ruby>雨<rt>あめ</rt></ruby>の<ruby>夜<rt>よる</rt></ruby>に<ruby>傘<rt>かさ</rt></ruby>もささず', zh: '在雨夜裡連傘也沒有撐開' },
+          { time: 3.5, scene: 'intro', rawJp: '古い記憶を辿っていく', rubyHtml: '<ruby>古<rt>ふる</rt></ruby>い<ruby>記憶<rt>きおく</rt></ruby>を<ruby>辿<rt>たど</rt></ruby>っていく', zh: '沿著古老的記憶一路追尋' },
+          { time: 7.0, scene: 'verse', rawJp: '街角の光が滲むたび', rubyHtml: '<ruby>街角<rt>まちかど</rt></ruby>の<ruby>光<rt>ひかり</rt></ruby>が<ruby>滲<rt>にじ</rt></ruby>むたび', zh: '每當街角的燈火暈開之際' },
+          { time: 10.5, scene: 'verse', rawJp: '言えなかった言葉が浮かぶ', rubyHtml: '<ruby>言<rt>い</rt></ruby>えなかった<ruby>言葉<rt>ことば</rt></ruby>が<ruby>浮<rt>う</rt></ruby>かぶ', zh: '未能說出口的話語便浮上心頭' },
+          { time: 14.0, scene: 'chorus', rawJp: 'もしも時間を巻き戻せるなら', rubyHtml: 'もしも<ruby>時間<rt>じかん</rt></ruby>を<ruby>巻<rt>ま</rt></ruby>き<ruby>戻<rt>もど</rt></ruby>せるなら', zh: '如果能夠讓時間倒流的話' },
+          { time: 17.5, scene: 'chorus', rawJp: '檸檬のような苦い夢さえ', rubyHtml: '<ruby>檸檬<rt>れもん</rt></ruby>のような<ruby>苦<rt>にが</rt></ruby>い<ruby>夢<rt>ゆめ</rt></ruby>さえ', zh: '就連那如檸檬般苦澀的夢境' },
+          { time: 21.0, scene: 'chorus', rawJp: '抱きしめて歩き出すよ', rubyHtml: '<ruby>抱<rt>だ</rt></ruby>きしめて<ruby>歩<rt>ある</rt></ruby>き<ruby>出<rt>だ</rt></ruby>すよ', zh: '我也會緊緊擁抱並邁步向前' },
+          { time: 24.5, scene: 'outro', rawJp: '夜明けの風が頬を撫でる', rubyHtml: '<ruby>夜明<rt>よあ</rt></ruby>けの<ruby>風<rt>かぜ</rt></ruby>が<ruby>頬<rt>ほお</rt></ruby>を<ruby>撫<rt>な</rt></ruby>でる', zh: '黎明的微風輕輕撫過臉龐' }
+        ]
+      }
+    ];
+
+    // --- 2. State ---
+    const state = {
+      songs: [],
+      currentSongId: 'yellow-ghost',
+      sourceMode: 'yt', // 'demo' | 'yt' | 'apple'
+      isPlaying: false,
+      currentTime: 0,
+      activeLineIndex: 0,
+      currentScene: 'intro',
+      autoScroll: true,
+      userScrolling: false,
+      showFurigana: true,
+      showZh: true,
+      syncEditMode: false,
+      muteSynth: false,
+      ytPlayer: null,
+      ytReady: false,
+      timerId: null,
+      lastTick: 0,
+      scrollTimeout: null,
+      audioCtx: null
+    };
+
+    try {
+      const saved = localStorage.getItem('yonezu_demo_songs_v2');
+      state.songs = saved ? JSON.parse(saved) : [...DEFAULT_SONGS];
+    } catch (e) {
+      state.songs = [...DEFAULT_SONGS];
+    }
+
+    function persistSongs() {
+      try {
+        localStorage.setItem('yonezu_demo_songs_v2', JSON.stringify(state.songs));
+      } catch (e) {}
+    }
+
+    // --- 3. DOM Elements ---
+    const elSongList = document.getElementById('song-list');
+    const elLyricsContainer = document.getElementById('lyrics-container');
+    const elLyricsTitle = document.getElementById('lyrics-song-title');
+    const elSeekBar = document.getElementById('seek-bar');
+    const elTimeCurrent = document.getElementById('time-current');
+    const elTimeTotal = document.getElementById('time-total');
+    const elBtnPlayPause = document.getElementById('btn-play-pause');
+    const elSceneBadge = document.getElementById('scene-badge');
+    const elStageTitle = document.getElementById('stage-title');
+    const elStageDesc = document.getElementById('stage-desc');
+    const elSvgStage = document.getElementById('svg-stage');
+    const elScrollHint = document.getElementById('scroll-sync-hint');
+    const elBtnResync = document.getElementById('btn-resync-scroll');
+    const elSyncEditBar = document.getElementById('sync-edit-bar');
+
+    // --- 4. Helpers ---
+    function getCurrentSong() {
+      return state.songs.find(s => s.id === state.currentSongId) || state.songs[0];
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
+    }
+
+    function formatLrcTime(sec) {
+      const clamped = Math.max(0, sec);
+      const m = String(Math.floor(clamped / 60)).padStart(2, '0');
+      const s = (clamped % 60).toFixed(2).padStart(5, '0');
+      return `${m}:${s}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+    }
+
+    function playSoftNote(index) {
+      if (state.muteSynth || state.sourceMode !== 'demo') return;
+      try {
+        if (!state.audioCtx) {
+          state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume();
+        }
+        const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 493.88, 392.00];
+        const freq = notes[index % notes.length];
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, state.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + 0.7);
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + 0.72);
+      } catch (e) {}
+    }
+
+    // --- 5. Scrollytelling Scene Switcher ---
+    function applyScene(sceneKey) {
+      const s = SCENES[sceneKey] || SCENES.intro;
+      if (state.currentScene === sceneKey && elSvgStage.innerHTML.trim() !== '') return;
+      state.currentScene = sceneKey;
+      document.documentElement.style.setProperty('--bg-from', s.bgFrom);
+      document.documentElement.style.setProperty('--bg-via', s.bgVia);
+      document.documentElement.style.setProperty('--bg-to', s.bgTo);
+      document.documentElement.style.setProperty('--accent', s.accent);
+      elSceneBadge.textContent = s.badge;
+      elStageTitle.textContent = s.title;
+      elStageDesc.textContent = s.desc;
+      elSvgStage.innerHTML = s.svg;
+    }
+
+    // --- 6. Render Functions ---
+    function renderSongList() {
+      elSongList.innerHTML = '';
+      state.songs.forEach(song => {
+        const isCurrent = song.id === state.currentSongId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-2.5 rounded-xl border transition ${
+          isCurrent
+            ? 'bg-amber-400/15 border-amber-400/50 text-white'
+            : 'bg-white/5 border-white/5 text-slate-300 hover:bg-white/10'
+        }`;
+        btn.innerHTML = `
+          <div class="text-xs font-semibold truncate">${song.title}</div>
+          <div class="text-[11px] text-slate-400 truncate mt-0.5">${song.artist}</div>
+        `;
+        btn.addEventListener('click', () => selectSong(song.id));
+        elSongList.appendChild(btn);
+      });
+    }
+
+    function renderLyrics() {
+      const song = getCurrentSong();
+      elLyricsTitle.textContent = song.title;
+      elSeekBar.max = song.duration;
+      elTimeTotal.textContent = formatTime(song.duration);
+      elLyricsContainer.innerHTML = '';
+
+      song.lines.forEach((line, idx) => {
+        const div = document.createElement('div');
+        div.className = 'lyric-line rounded-xl px-4 py-3 border-l-2 border-transparent';
+        div.dataset.index = idx;
+
+        const editControlsHtml = state.syncEditMode
+          ? `<div class="flex items-center gap-1" data-stop-click="true">
+               <button type="button" data-action="nudge" data-idx="${idx}" data-delta="-0.2" class="px-1.5 py-0.5 text-[10px] rounded bg-white/10 hover:bg-white/20 text-slate-200">-0.2s</button>
+               <button type="button" data-action="nudge" data-idx="${idx}" data-delta="0.2" class="px-1.5 py-0.5 text-[10px] rounded bg-white/10 hover:bg-white/20 text-white">+0.2s</button>
+               <button type="button" data-action="snap" data-idx="${idx}" class="px-1.5 py-0.5 text-[10px] rounded bg-violet-500/40 hover:bg-violet-500/60 text-violet-100">設為目前秒數</button>
+             </div>`
+          : `<span class="text-[10px] text-slate-500 uppercase">${line.scene || 'verse'}</span>`;
+
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-mono text-slate-400">[${formatLrcTime(line.time)}]</span>
+            ${editControlsHtml}
+          </div>
+          <div class="text-lg sm:text-xl font-medium leading-loose text-white tracking-wide">${line.rubyHtml}</div>
+          ${line.zh ? `<div class="lyric-zh text-xs sm:text-sm text-slate-300 mt-1">${line.zh}</div>` : ''}
+        `;
+
+        div.addEventListener('click', (e) => {
+          if (e.target.closest('[data-stop-click="true"]')) return;
+          seekToTime(line.time, true);
+          showToast(`已跳轉至 ${formatTime(line.time)} 並開始播放`);
+        });
+        elLyricsContainer.appendChild(div);
+      });
+      updateActiveLyric(true);
+    }
+
+    // Event delegation for timecode adjustment buttons inside lyrics
+    elLyricsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx, 10);
+      const song = getCurrentSong();
+      if (!song.lines[idx]) return;
+
+      if (btn.dataset.action === 'nudge') {
+        const delta = parseFloat(btn.dataset.delta);
+        song.lines[idx].time = Math.max(0, Number((song.lines[idx].time + delta).toFixed(2)));
+        persistSongs();
+        renderLyrics();
+        showToast(`第 ${idx + 1} 句已調整為 ${formatLrcTime(song.lines[idx].time)}`);
+      } else if (btn.dataset.action === 'snap') {
+        song.lines[idx].time = Math.max(0, Number(state.currentTime.toFixed(2)));
+        persistSongs();
+        renderLyrics();
+        showToast(`第 ${idx + 1} 句已對齊至 ${formatLrcTime(song.lines[idx].time)}`);
+      }
+    });
+
+    function updateActiveLyric(forceScroll = false) {
+      const song = getCurrentSong();
+      let newIdx = 0;
+      for (let i = 0; i < song.lines.length; i++) {
+        if (state.currentTime >= song.lines[i].time) {
+          newIdx = i;
+        } else {
+          break;
+        }
+      }
+
+      const prevIdx = state.activeLineIndex;
+      state.activeLineIndex = newIdx;
+
+      const lineEls = elLyricsContainer.querySelectorAll('.lyric-line');
+      lineEls.forEach((el, i) => {
+        el.classList.toggle('is-active', i === newIdx);
+      });
+
+      const activeLine = song.lines[newIdx];
+      if (activeLine) {
+        applyScene(activeLine.scene || 'verse');
+      }
+
+      if (newIdx !== prevIdx && state.isPlaying) {
+        playSoftNote(newIdx);
+      }
+
+      if ((newIdx !== prevIdx || forceScroll) && state.autoScroll && !state.userScrolling) {
+        const targetEl = lineEls[newIdx];
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    // --- 7. Playback & Sync Engine ---
+    function selectSong(songId) {
+      pausePlayback();
+      state.currentSongId = songId;
+      state.currentTime = 0;
+      state.activeLineIndex = 0;
+      elSeekBar.value = 0;
+      elTimeCurrent.textContent = '00:00';
+      renderSongList();
+      renderLyrics();
+      const song = getCurrentSong();
+      if (song.ytId) {
+        document.getElementById('input-yt-id').value = song.ytId;
+        if (state.sourceMode === 'yt' && state.ytReady && state.ytPlayer) {
+          state.ytPlayer.cueVideoById(song.ytId);
+        }
+      }
+    }
+
+    function seekToTime(sec, autoPlay = false) {
+      const song = getCurrentSong();
+      state.currentTime = Math.min(Math.max(0, sec), song.duration);
+      elSeekBar.value = state.currentTime;
+      elTimeCurrent.textContent = formatTime(state.currentTime);
+      state.userScrolling = false;
+      elBtnResync.classList.add('hidden');
+      elScrollHint.textContent = state.autoScroll ? '自動跟唱中' : '手動捲動模式';
+
+      const audioEl = document.getElementById('local-audio-el');
+      if (state.sourceMode === 'local' && audioEl && audioEl.src) {
+        audioEl.currentTime = state.currentTime;
+        if (autoPlay) audioEl.play().catch(() => {});
+      } else if (state.sourceMode === 'yt' && state.ytReady && state.ytPlayer && typeof state.ytPlayer.seekTo === 'function') {
+        state.ytPlayer.seekTo(state.currentTime, true);
+        if (autoPlay) state.ytPlayer.playVideo();
+      }
+
+      updateActiveLyric(true);
+      if (autoPlay && !state.isPlaying) {
+        startPlayback();
+      }
+    }
+
+    function startPlayback() {
+      state.isPlaying = true;
+      elBtnPlayPause.textContent = '❚❚';
+      state.lastTick = performance.now();
+
+      const audioEl = document.getElementById('local-audio-el');
+      if (state.sourceMode === 'local' && audioEl && audioEl.src) {
+        audioEl.play().catch(() => {});
+      } else if (state.sourceMode === 'yt' && state.ytReady && state.ytPlayer && typeof state.ytPlayer.playVideo === 'function') {
+        state.ytPlayer.playVideo();
+      }
+
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        const song = getCurrentSong();
+        const localAudio = document.getElementById('local-audio-el');
+        if (state.sourceMode === 'local' && localAudio && localAudio.src && !Number.isNaN(localAudio.currentTime)) {
+          state.currentTime = localAudio.currentTime;
+        } else if (state.sourceMode === 'yt' && state.ytReady && state.ytPlayer && typeof state.ytPlayer.getCurrentTime === 'function') {
+          const ytTime = state.ytPlayer.getCurrentTime();
+          if (typeof ytTime === 'number' && !Number.isNaN(ytTime) && ytTime > 0) {
+            state.currentTime = ytTime;
+          } else {
+            const now = performance.now();
+            state.currentTime += (now - state.lastTick) / 1000;
+            state.lastTick = now;
+          }
+        } else {
+          const now = performance.now();
+          state.currentTime += (now - state.lastTick) / 1000;
+          state.lastTick = now;
+        }
+
+        if (state.currentTime >= song.duration) {
+          state.currentTime = 0;
+          pausePlayback();
+        }
+
+        elSeekBar.value = state.currentTime;
+        elTimeCurrent.textContent = formatTime(state.currentTime);
+        updateActiveLyric(false);
+      }, 120);
+    }
+
+    function pausePlayback() {
+      state.isPlaying = false;
+      elBtnPlayPause.textContent = '▶';
+      clearInterval(state.timerId);
+      const audioEl = document.getElementById('local-audio-el');
+      if (state.sourceMode === 'local' && audioEl) {
+        audioEl.pause();
+      } else if (state.sourceMode === 'yt' && state.ytReady && state.ytPlayer && typeof state.ytPlayer.pauseVideo === 'function') {
+        state.ytPlayer.pauseVideo();
+      }
+    }
+
+    // --- 8. YouTube IFrame API ---
+    function extractYtId(input) {
+      const trimmed = input.trim();
+      const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : trimmed;
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      const song = getCurrentSong();
+      try {
+        state.ytPlayer = new YT.Player('yt-player-mount', {
+          videoId: song.ytId || 'hvZe_uu_u9A',
+          playerVars: { playsinline: 1, rel: 0 },
+          events: {
+            onReady: () => {
+              state.ytReady = true;
+              const d = state.ytPlayer.getDuration();
+              if (d > 0) {
+                song.duration = d;
+                elSeekBar.max = d;
+                elTimeTotal.textContent = formatTime(d);
+              }
+            },
+            onError: () => {
+              document.getElementById('yt-fallback-notice').classList.remove('hidden');
+            }
+          }
+        });
+      } catch (e) {
+        document.getElementById('yt-fallback-notice').classList.remove('hidden');
+      }
+    };
+
+    function loadYouTubeScriptOnce() {
+      if (window._ytScriptLoaded) return;
+      window._ytScriptLoaded = true;
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.onerror = () => {
+        document.getElementById('yt-fallback-notice').classList.remove('hidden');
+      };
+      document.head.appendChild(tag);
+      setTimeout(() => {
+        if (!state.ytReady) {
+          document.getElementById('yt-fallback-notice').classList.remove('hidden');
+        }
+      }, 3500);
+    }
+
+    // --- 9. Event Listeners ---
+    elBtnPlayPause.addEventListener('click', () => {
+      if (state.isPlaying) pausePlayback();
+      else startPlayback();
+    });
+
+    elSeekBar.addEventListener('input', (e) => {
+      seekToTime(parseFloat(e.target.value), state.isPlaying);
+    });
+
+    elLyricsContainer.addEventListener('wheel', () => handleManualScroll(), { passive: true });
+    elLyricsContainer.addEventListener('touchmove', () => handleManualScroll(), { passive: true });
+    elLyricsContainer.addEventListener('scroll', () => {
+      if (state.userScrolling) {
+        const centerY = elLyricsContainer.getBoundingClientRect().top + elLyricsContainer.clientHeight / 2;
+        const song = getCurrentSong();
+        const lineEls = elLyricsContainer.querySelectorAll('.lyric-line');
+        lineEls.forEach((el, idx) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= centerY && rect.bottom >= centerY && song.lines[idx]) {
+            applyScene(song.lines[idx].scene || 'verse');
+          }
+        });
+      }
+    });
+
+    function handleManualScroll() {
+      state.userScrolling = true;
+      elScrollHint.textContent = '自由瀏覽歌詞中';
+      elBtnResync.classList.remove('hidden');
+      clearTimeout(state.scrollTimeout);
+    }
+
+    elBtnResync.addEventListener('click', () => {
+      state.userScrolling = false;
+      elBtnResync.classList.add('hidden');
+      elScrollHint.textContent = state.autoScroll ? '自動跟唱中' : '手動捲動模式';
+      updateActiveLyric(true);
+    });
+
+    document.getElementById('chk-auto-scroll').addEventListener('change', (e) => {
+      state.autoScroll = e.target.checked;
+      elScrollHint.textContent = state.autoScroll ? '自動跟唱中' : '手動捲動模式';
+      if (state.autoScroll) {
+        state.userScrolling = false;
+        elBtnResync.classList.add('hidden');
+        updateActiveLyric(true);
+      }
+    });
+
+    function setSourceMode(mode) {
+      state.sourceMode = mode;
+      const map = {
+        local: { btn: 'btn-source-local', panel: 'panel-local' },
+        demo: { btn: 'btn-source-demo', panel: 'panel-demo' },
+        yt: { btn: 'btn-source-yt', panel: 'panel-yt' },
+        apple: { btn: 'btn-source-apple', panel: 'panel-apple' }
+      };
+      Object.keys(map).forEach(k => {
+        const b = document.getElementById(map[k].btn);
+        const p = document.getElementById(map[k].panel);
+        if (k === mode) {
+          b.className = 'px-2.5 py-1 text-xs font-medium rounded-md bg-amber-400 text-slate-950 transition';
+          p.classList.remove('hidden');
+        } else {
+          b.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white transition';
+          p.classList.add('hidden');
+        }
+      });
+      if (mode === 'yt') {
+        loadYouTubeScriptOnce();
+      }
+    }
+
+    document.getElementById('btn-source-local').addEventListener('click', () => setSourceMode('local'));
+    document.getElementById('btn-source-demo').addEventListener('click', () => setSourceMode('demo'));
+
+    document.getElementById('local-audio-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const audioEl = document.getElementById('local-audio-el');
+      audioEl.src = URL.createObjectURL(file);
+      audioEl.classList.remove('hidden');
+      document.getElementById('local-audio-name').textContent = `已載入：${file.name}`;
+      audioEl.onloadedmetadata = () => {
+        const song = getCurrentSong();
+        if (audioEl.duration && !Number.isNaN(audioEl.duration)) {
+          song.duration = Math.ceil(audioEl.duration);
+          elSeekBar.max = song.duration;
+          elTimeTotal.textContent = formatTime(song.duration);
+        }
+      };
+      showToast(`已載入音檔「${file.name}」，點擊任一句歌詞即可開唱！`);
+    });
+    document.getElementById('btn-source-yt').addEventListener('click', () => setSourceMode('yt'));
+    document.getElementById('btn-source-apple').addEventListener('click', () => setSourceMode('apple'));
+
+    document.getElementById('btn-load-yt').addEventListener('click', () => {
+      const id = extractYtId(document.getElementById('input-yt-id').value);
+      if (!id) {
+        showToast('請輸入有效的 YouTube 影片 ID 或網址');
+        return;
+      }
+      document.getElementById('yt-fallback-notice').classList.add('hidden');
+      if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.loadVideoById === 'function') {
+        state.ytPlayer.loadVideoById(id);
+        showToast('已載入 YouTube 影片');
+      } else {
+        showToast('YouTube 播放器尚未就緒或受環境限制，可切至示範計時測試');
+      }
+    });
+
+    document.getElementById('btn-apple-sim').addEventListener('click', () => {
+      showToast('已套用 Apple Music 模擬同步模式');
+    });
+
+    document.getElementById('btn-mute-synth').addEventListener('click', (e) => {
+      state.muteSynth = !state.muteSynth;
+      e.target.textContent = state.muteSynth ? '音效：關' : '音效：開';
+    });
+
+    document.getElementById('btn-toggle-furigana').addEventListener('click', (e) => {
+      state.showFurigana = !state.showFurigana;
+      elLyricsContainer.classList.toggle('hide-furigana', !state.showFurigana);
+      e.target.textContent = state.showFurigana ? '振假名：開' : '振假名：關';
+    });
+
+    document.getElementById('btn-toggle-zh').addEventListener('click', (e) => {
+      state.showZh = !state.showZh;
+      elLyricsContainer.classList.toggle('hide-translation', !state.showZh);
+      e.target.textContent = state.showZh ? '中文：開' : '中文：關';
+    });
+
+    // Timecode calibration mode
+    document.getElementById('btn-toggle-sync-edit').addEventListener('click', (e) => {
+      state.syncEditMode = !state.syncEditMode;
+      elSyncEditBar.classList.toggle('hidden', !state.syncEditMode);
+      e.target.textContent = state.syncEditMode ? '校對時間軸：開' : '校對時間軸：關';
+      renderLyrics();
+    });
+
+    function shiftAllTimestamps(delta) {
+      const song = getCurrentSong();
+      song.lines.forEach(l => {
+        l.time = Math.max(0, Number((l.time + delta).toFixed(2)));
+      });
+      persistSongs();
+      renderLyrics();
+      showToast(`整首歌時間軸已平移 ${delta > 0 ? '+' : ''}${delta} 秒`);
+    }
+
+    document.getElementById('btn-shift-m05').addEventListener('click', () => shiftAllTimestamps(-0.5));
+    document.getElementById('btn-shift-m01').addEventListener('click', () => shiftAllTimestamps(-0.1));
+    document.getElementById('btn-shift-p01').addEventListener('click', () => shiftAllTimestamps(0.1));
+    document.getElementById('btn-shift-p05').addEventListener('click', () => shiftAllTimestamps(0.5));
+
+    document.getElementById('btn-export-lrc').addEventListener('click', () => {
+      const song = getCurrentSong();
+      const content = song.lines.map(l => `[${formatLrcTime(l.time)}]${l.rawJp || ''}`).join('\n');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${song.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_')}.lrc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出調整後的 .lrc 檔案！');
+    });
+
+    // --- 10. LRC File Upload & Import Modal ---
+    const modal = document.getElementById('editor-modal');
+    document.getElementById('btn-open-editor').addEventListener('click', () => modal.classList.remove('hidden'));
+    document.getElementById('btn-close-editor').addEventListener('click', () => modal.classList.add('hidden'));
+    document.getElementById('btn-cancel-editor').addEventListener('click', () => modal.classList.add('hidden'));
+
+    document.getElementById('lrc-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('custom-lyrics-input').value = String(reader.result || '');
+        if (!document.getElementById('custom-title').value.trim()) {
+          document.getElementById('custom-title').value = file.name.replace(/\.(lrc|txt)$/i, '');
+        }
+        showToast(`已讀取「${file.name}」`);
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    function parseLrcTimestamp(str) {
+      // Supports [mm:ss.xx] or [ss.xx]
+      const mmss = str.match(/^(\d+):(\d+(?:\.\d+)?)$/);
+      if (mmss) {
+        return parseInt(mmss[1], 10) * 60 + parseFloat(mmss[2]);
+      }
+      const sec = str.match(/^(\d+(?:\.\d+)?)$/);
+      return sec ? parseFloat(sec[1]) : null;
+    }
+
+    document.getElementById('btn-save-custom').addEventListener('click', () => {
+      const title = document.getElementById('custom-title').value.trim() || '我的匯入曲目';
+      const ytId = extractYtId(document.getElementById('custom-yt').value || '');
+      const raw = document.getElementById('custom-lyrics-input').value.trim();
+      const zhRows = document.getElementById('custom-zh-input').value.split('\n').map(s => s.trim());
+      const errEl = document.getElementById('editor-error');
+      errEl.classList.add('hidden');
+
+      const lines = [];
+      const rows = raw.split('\n').map(r => r.trim()).filter(Boolean);
+      const sceneCycle = ['intro', 'verse', 'chorus', 'outro'];
+
+      rows.forEach((row, i) => {
+        // Ignore metadata tags like [ti:...], [ar:...]
+        if (/^\[[a-zA-Z]+:.*\]$/.test(row)) return;
+        const m = row.match(/^\[(\d+:\d+(?:\.\d+)?|\d+(?:\.\d+)?)\]\s*(.*)$/);
+        if (m) {
+          const time = parseLrcTimestamp(m[1]);
+          let body = m[2].trim();
+          if (time === null || !body) return;
+          let inlineZh = '';
+          if (body.includes('|')) {
+            const parts = body.split('|');
+            body = parts[0].trim();
+            inlineZh = parts.slice(1).join('|').trim();
+          }
+          const zh = inlineZh || zhRows[lines.length] || '';
+          const rubyHtml = body.replace(/([^\s\[\]<>]+?)\[([^\]]+)\]/g, '<ruby>$1<rt>$2</rt></ruby>');
+          const scene = sceneCycle[Math.min(Math.floor((i / Math.max(rows.length, 1)) * 4), 3)];
+          lines.push({ time, scene, rawJp: body.replace(/\[[^\]]+\]/g, ''), rubyHtml, zh });
+        }
+      });
+
+      if (lines.length === 0) {
+        errEl.textContent = '未偵測到有效時間軸，請確認格式為 [mm:ss.xx]歌詞內容。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      lines.sort((a, b) => a.time - b.time);
+      const newSong = {
+        id: 'custom-' + Date.now(),
+        title,
+        artist: '自訂 .lrc 匯入曲目',
+        ytId,
+        duration: Math.max(Math.ceil(lines[lines.length - 1].time + 12), 20),
+        lines
+      };
+
+      state.songs.unshift(newSong);
+      persistSongs();
+
+      modal.classList.add('hidden');
+      selectSong(newSong.id);
+      showToast(`已成功匯入「${title}」（共 ${lines.length} 句）`);
+    });
+
+    // --- 11. Ambient Particle Canvas ---
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 34 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.8,
+        vy: -(Math.random() * 0.45 + 0.15),
+        vx: (Math.random() - 0.5) * 0.25
+      }));
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const color = (SCENES[state.currentScene] || SCENES.intro).particleColor;
+      ctx.fillStyle = color;
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) p.y = canvas.height + 10;
+        if (p.x < -10) p.x = canvas.width + 10;
+        if (p.x > canvas.width + 10) p.x = -10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawParticles);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // --- 12. Init ---
+    resizeCanvas();
+    initParticles();
+    drawParticles();
+    renderSongList();
+    renderLyrics();
+    applyScene('intro');
+    loadYouTubeScriptOnce();
+  </script>
+</body>
+</html>
