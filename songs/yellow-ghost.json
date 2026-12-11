@@ -7,7 +7,7 @@
   "duration": 173,
   "lines": [
     {
-      "time": 0.0,
+      "time": 0,
       "scene": "intro",
       "type": "instrumental",
       "label": "前奏 Intro",
@@ -15,70 +15,70 @@
       "zh": ""
     },
     {
-      "time": 16.07,
+      "time": 15.44,
       "scene": "intro",
       "rawJp": "さよならするなら",
       "rubyHtml": "さよならするなら",
       "zh": "若要說再見的話"
     },
     {
-      "time": 17.97,
+      "time": 17.32,
       "scene": "intro",
       "rawJp": "それは置いていってな",
       "rubyHtml": "それは<ruby>置<rt>お</rt></ruby>いていってな",
       "zh": "就把那個留下吧"
     },
     {
-      "time": 19.87,
+      "time": 19.44,
       "scene": "intro",
       "rawJp": "君が思うより気に入ってんだ",
       "rubyHtml": "<ruby>君<rt>きみ</rt></ruby>が<ruby>思<rt>おも</rt></ruby>うより<ruby>気<rt>き</rt></ruby>に<ruby>入<rt>い</rt></ruby>ってんだ",
       "zh": "其實我比你所想的要更在意啊"
     },
     {
-      "time": 23.7,
+      "time": 22.75,
       "scene": "verse",
-      "rawJp": "時間が過ぎたら忘れてしまうよ",
+      "rawJp": "時間が過ぎたら忘れてしまうような",
       "rubyHtml": "<ruby>時間<rt>じかん</rt></ruby>が<ruby>過<rt>す</rt></ruby>ぎたら<ruby>忘<rt>わす</rt></ruby>れてしまうよ",
       "zh": "若僅是隨時間流逝 就能淡忘的"
     },
     {
-      "time": 26.63,
+      "time": 27.17,
       "scene": "verse",
-      "rawJp": "うな軽いものならば良かったよな",
+      "rawJp": "軽いものならば良かったよな",
       "rubyHtml": "うな<ruby>軽<rt>かる</rt></ruby>いものならば<ruby>良<rt>よ</rt></ruby>かったよな",
       "zh": "那樣輕巧的東西的話 該有多好啊"
     },
     {
-      "time": 30.87,
+      "time": 30.14,
       "scene": "verse",
       "rawJp": "愛は買えない、いさかいは絶えない、",
       "rubyHtml": "<ruby>愛<rt>あい</rt></ruby>は<ruby>買<rt>か</rt></ruby>えない、いさかいは<ruby>絶<rt>た</rt></ruby>えない、",
       "zh": "愛千金難換 爭執未曾停斷"
     },
     {
-      "time": 34.83,
+      "time": 34.12,
       "scene": "verse",
       "rawJp": "乾ききっていない首の匂い",
       "rubyHtml": "<ruby>乾<rt>かわ</rt></ruby>ききっていない<ruby>首<rt>くび</rt></ruby>の<ruby>匂<rt>にお</rt></ruby>い",
       "zh": "頸間殘留的氣味尚未乾透"
     },
     {
-      "time": 38.5,
+      "time": 38.02,
       "scene": "verse",
       "rawJp": "いつも救えない、悲しみは癒えない、",
       "rubyHtml": "いつも<ruby>救<rt>すく</rt></ruby>えない、<ruby>悲<rt>かな</rt></ruby>しみは<ruby>癒<rt>い</rt></ruby>えない、",
       "zh": "救贖遲遲未至 悲傷仍待痊癒"
     },
     {
-      "time": 42.13,
+      "time": 41.76,
       "scene": "verse",
       "rawJp": "どうしても消えやしない",
       "rubyHtml": "どうしても<ruby>消<rt>き</rt></ruby>えやしない",
       "zh": "無論如何就是無法消失"
     },
     {
-      "time": 45.63,
+      "time": 45.29,
       "scene": "chorus",
       "rawJp": "まだ、触らないで、息をしないで、",
       "rubyHtml": "まだ、<ruby>触<rt>さわ</rt></ruby>らないで、<ruby>息<rt>いき</rt></ruby>をしないで、",
@@ -92,25 +92,18 @@
       "zh": "別害怕 就這樣看著我的眼睛"
     },
     {
-      "time": 53.7,
+      "time": 53.44,
       "scene": "chorus",
       "rawJp": "震えないで、行き足りないで、",
       "rubyHtml": "<ruby>震<rt>ふる</rt></ruby>えないで、<ruby>行<rt>い</rt></ruby>き<ruby>足<rt>た</rt></ruby>りないで、",
       "zh": "別顫抖——還不夠盡興對吧"
     },
     {
-      "time": 57.4,
+      "time": 56.91,
       "scene": "chorus",
       "rawJp": "この夜だけ離れないでいて",
       "rubyHtml": "この<ruby>夜<rt>よる</rt></ruby>だけ<ruby>離<rt>はな</rt></ruby>れないでいて",
       "zh": "今晚就好 不要離開"
-    },
-    {
-      "time": 60.6,
-      "scene": "chorus",
-      "rawJp": "叶わなかったよな、僕らの願いは",
-      "rubyHtml": "<ruby>叶<rt>かな</rt></ruby>わなかったよな、<ruby>僕<rt>ぼく</rt></ruby>らの<ruby>願<rt>ねが</rt></ruby>いは",
-      "zh": "沒能實現呢我們的願望"
     },
     {
       "time": 66.5,
@@ -119,6 +112,13 @@
       "label": "間奏 Interlude",
       "rawJp": "...",
       "zh": ""
+    },
+    {
+      "time": 60.6,
+      "scene": "chorus",
+      "rawJp": "叶わなかったよな、僕らの願いは",
+      "rubyHtml": "<ruby>叶<rt>かな</rt></ruby>わなかったよな、<ruby>僕<rt>ぼく</rt></ruby>らの<ruby>願<rt>ねが</rt></ruby>いは",
+      "zh": "沒能實現呢我們的願望"
     },
     {
       "time": 80.83,
@@ -240,7 +240,7 @@
       "zh": "至少最後還是笑著告別吧"
     },
     {
-      "time": 157.0,
+      "time": 157,
       "scene": "outro",
       "type": "instrumental",
       "label": "尾奏 Outro",
