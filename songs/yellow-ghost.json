@@ -1,0 +1,251 @@
+{
+  "id": "yellow-ghost",
+  "title": "YELLOW GHOST — 米津玄師",
+  "artist": "YouTube 官方音軌 ・ 含前奏／間奏／尾奏跳動點點",
+  "ytId": "hvZe_uu_u9A",
+  "appleId": "",
+  "duration": 173,
+  "lines": [
+    {
+      "time": 0.0,
+      "scene": "intro",
+      "type": "instrumental",
+      "label": "前奏 Intro",
+      "rawJp": "...",
+      "zh": ""
+    },
+    {
+      "time": 16.07,
+      "scene": "intro",
+      "rawJp": "さよならするなら",
+      "rubyHtml": "さよならするなら",
+      "zh": "若要說再見的話"
+    },
+    {
+      "time": 17.97,
+      "scene": "intro",
+      "rawJp": "それは置いていってな",
+      "rubyHtml": "それは<ruby>置<rt>お</rt></ruby>いていってな",
+      "zh": "就把那個留下吧"
+    },
+    {
+      "time": 19.87,
+      "scene": "intro",
+      "rawJp": "君が思うより気に入ってんだ",
+      "rubyHtml": "<ruby>君<rt>きみ</rt></ruby>が<ruby>思<rt>おも</rt></ruby>うより<ruby>気<rt>き</rt></ruby>に<ruby>入<rt>い</rt></ruby>ってんだ",
+      "zh": "其實我比你所想的要更在意啊"
+    },
+    {
+      "time": 23.7,
+      "scene": "verse",
+      "rawJp": "時間が過ぎたら忘れてしまうよ",
+      "rubyHtml": "<ruby>時間<rt>じかん</rt></ruby>が<ruby>過<rt>す</rt></ruby>ぎたら<ruby>忘<rt>わす</rt></ruby>れてしまうよ",
+      "zh": "若僅是隨時間流逝 就能淡忘的"
+    },
+    {
+      "time": 26.63,
+      "scene": "verse",
+      "rawJp": "うな軽いものならば良かったよな",
+      "rubyHtml": "うな<ruby>軽<rt>かる</rt></ruby>いものならば<ruby>良<rt>よ</rt></ruby>かったよな",
+      "zh": "那樣輕巧的東西的話 該有多好啊"
+    },
+    {
+      "time": 30.87,
+      "scene": "verse",
+      "rawJp": "愛は買えない、いさかいは絶えない、",
+      "rubyHtml": "<ruby>愛<rt>あい</rt></ruby>は<ruby>買<rt>か</rt></ruby>えない、いさかいは<ruby>絶<rt>た</rt></ruby>えない、",
+      "zh": "愛千金難換 爭執未曾停斷"
+    },
+    {
+      "time": 34.83,
+      "scene": "verse",
+      "rawJp": "乾ききっていない首の匂い",
+      "rubyHtml": "<ruby>乾<rt>かわ</rt></ruby>ききっていない<ruby>首<rt>くび</rt></ruby>の<ruby>匂<rt>にお</rt></ruby>い",
+      "zh": "頸間殘留的氣味尚未乾透"
+    },
+    {
+      "time": 38.5,
+      "scene": "verse",
+      "rawJp": "いつも救えない、悲しみは癒えない、",
+      "rubyHtml": "いつも<ruby>救<rt>すく</rt></ruby>えない、<ruby>悲<rt>かな</rt></ruby>しみは<ruby>癒<rt>い</rt></ruby>えない、",
+      "zh": "救贖遲遲未至 悲傷仍待痊癒"
+    },
+    {
+      "time": 42.13,
+      "scene": "verse",
+      "rawJp": "どうしても消えやしない",
+      "rubyHtml": "どうしても<ruby>消<rt>き</rt></ruby>えやしない",
+      "zh": "無論如何就是無法消失"
+    },
+    {
+      "time": 45.63,
+      "scene": "chorus",
+      "rawJp": "まだ、触らないで、息をしないで、",
+      "rubyHtml": "まだ、<ruby>触<rt>さわ</rt></ruby>らないで、<ruby>息<rt>いき</rt></ruby>をしないで、",
+      "zh": "還不要碰我 屏住呼吸"
+    },
+    {
+      "time": 49.53,
+      "scene": "chorus",
+      "rawJp": "怖がらないで、この目を見つめて",
+      "rubyHtml": "<ruby>怖<rt>こわ</rt></ruby>がらないで、この<ruby>目<rt>め</rt></ruby>を<ruby>見<rt>み</rt></ruby>つめて",
+      "zh": "別害怕 就這樣看著我的眼睛"
+    },
+    {
+      "time": 53.7,
+      "scene": "chorus",
+      "rawJp": "震えないで、行き足りないで、",
+      "rubyHtml": "<ruby>震<rt>ふる</rt></ruby>えないで、<ruby>行<rt>い</rt></ruby>き<ruby>足<rt>た</rt></ruby>りないで、",
+      "zh": "別顫抖——還不夠盡興對吧"
+    },
+    {
+      "time": 57.4,
+      "scene": "chorus",
+      "rawJp": "この夜だけ離れないでいて",
+      "rubyHtml": "この<ruby>夜<rt>よる</rt></ruby>だけ<ruby>離<rt>はな</rt></ruby>れないでいて",
+      "zh": "今晚就好 不要離開"
+    },
+    {
+      "time": 60.6,
+      "scene": "chorus",
+      "rawJp": "叶わなかったよな、僕らの願いは",
+      "rubyHtml": "<ruby>叶<rt>かな</rt></ruby>わなかったよな、<ruby>僕<rt>ぼく</rt></ruby>らの<ruby>願<rt>ねが</rt></ruby>いは",
+      "zh": "沒能實現呢我們的願望"
+    },
+    {
+      "time": 66.5,
+      "scene": "verse",
+      "type": "instrumental",
+      "label": "間奏 Interlude",
+      "rawJp": "...",
+      "zh": ""
+    },
+    {
+      "time": 80.83,
+      "scene": "verse",
+      "rawJp": "思えば初めから決まってたんだろうな",
+      "rubyHtml": "<ruby>思<rt>おも</rt></ruby>えば<ruby>初<rt>はじ</rt></ruby>めから<ruby>決<rt>き</rt></ruby>まってたんだろうな",
+      "zh": "回想起來或許打從一開始就註定如此了吧"
+    },
+    {
+      "time": 84.67,
+      "scene": "verse",
+      "rawJp": "あばらが浮いた君の肌を撫でながら、",
+      "rubyHtml": "あばらが<ruby>浮<rt>う</rt></ruby>いた<ruby>君<rt>きみ</rt></ruby>の<ruby>肌<rt>はだ</rt></ruby>を<ruby>撫<rt>な</rt></ruby>でながら、",
+      "zh": "自你肋骨撐浮起的那處膚表撫過"
+    },
+    {
+      "time": 88.33,
+      "scene": "verse",
+      "rawJp": "最後まで確かめた、僕ら生きてると",
+      "rubyHtml": "<ruby>最後<rt>さいご</rt></ruby>まで<ruby>確<rt>たし</rt></ruby>かめた、<ruby>僕<rt>ぼく</rt></ruby>ら<ruby>生<rt>い</rt></ruby>きてると",
+      "zh": "確認直到最後 彼此都存活下來"
+    },
+    {
+      "time": 92.27,
+      "scene": "verse",
+      "rawJp": "ねえ、なんで二人を認めなかったの",
+      "rubyHtml": "ねえ、なんで<ruby>二人<rt>ふたり</rt></ruby>を<ruby>認<rt>みと</rt></ruby>めなかったの",
+      "zh": "Amen——為什麼不承認那兩人呢"
+    },
+    {
+      "time": 98.73,
+      "scene": "verse",
+      "rawJp": "犠牲も罪も僕らを表す美しい歌なのに",
+      "rubyHtml": "<ruby>犠牲<rt>ぎせい</rt></ruby>も<ruby>罪<rt>つみ</rt></ruby>も<ruby>僕<rt>ぼく</rt></ruby>らを<ruby>表<rt>あらわ</rt></ruby>す<ruby>美<rt>うつく</rt></ruby>しい<ruby>歌<rt>うた</rt></ruby>なのに",
+      "zh": "犧牲也好罪孽也好 明明都是描繪我們的美麗歌謠"
+    },
+    {
+      "time": 107.03,
+      "scene": "verse",
+      "rawJp": "愛は買えない、いさかいは絶えない、",
+      "rubyHtml": "<ruby>愛<rt>あい</rt></ruby>は<ruby>買<rt>か</rt></ruby>えない、いさかいは<ruby>絶<rt>た</rt></ruby>えない、",
+      "zh": "愛千金難換 爭執未曾停斷"
+    },
+    {
+      "time": 110.97,
+      "scene": "verse",
+      "rawJp": "乾ききっていない首の匂い",
+      "rubyHtml": "<ruby>乾<rt>かわ</rt></ruby>ききっていない<ruby>首<rt>くび</rt></ruby>の<ruby>匂<rt>にお</rt></ruby>い",
+      "zh": "頸間殘留的氣味尚未乾透"
+    },
+    {
+      "time": 114.67,
+      "scene": "verse",
+      "rawJp": "いつも救えない、悲しみは癒えない、",
+      "rubyHtml": "いつも<ruby>救<rt>すく</rt></ruby>えない、<ruby>悲<rt>かな</rt></ruby>しみは<ruby>癒<rt>い</rt></ruby>えない、",
+      "zh": "救贖遲遲未至 悲傷仍待痊癒"
+    },
+    {
+      "time": 118.3,
+      "scene": "verse",
+      "rawJp": "どうしても消えやしない",
+      "rubyHtml": "どうしても<ruby>消<rt>き</rt></ruby>えやしない",
+      "zh": "無論如何就是無法消失"
+    },
+    {
+      "time": 121.83,
+      "scene": "chorus",
+      "rawJp": "まだ、触らないで、息をしないで、",
+      "rubyHtml": "まだ、<ruby>触<rt>さわ</rt></ruby>らないで、<ruby>息<rt>いき</rt></ruby>をしないで、",
+      "zh": "還不要 不要碰我 屏住呼吸"
+    },
+    {
+      "time": 126.67,
+      "scene": "chorus",
+      "rawJp": "怖がらないで、この目を見つめて",
+      "rubyHtml": "<ruby>怖<rt>こわ</rt></ruby>がらないで、この<ruby>目<rt>め</rt></ruby>を<ruby>見<rt>み</rt></ruby>つめて",
+      "zh": "別害怕 就這樣看著我的眼睛"
+    },
+    {
+      "time": 131.77,
+      "scene": "chorus",
+      "rawJp": "震えないで、行き足りないで、",
+      "rubyHtml": "<ruby>震<rt>ふる</rt></ruby>えないで、<ruby>行<rt>い</rt></ruby>き<ruby>足<rt>た</rt></ruby>りないで、",
+      "zh": "別顫抖——還不夠盡興對吧"
+    },
+    {
+      "time": 135.43,
+      "scene": "chorus",
+      "rawJp": "この夜だけ離れないでいて",
+      "rubyHtml": "この<ruby>夜<rt>よる</rt></ruby>だけ<ruby>離<rt>はな</rt></ruby>れないでいて",
+      "zh": "今晚就好 留在我身邊"
+    },
+    {
+      "time": 139.4,
+      "scene": "outro",
+      "rawJp": "宙に落ちてったあの花、離れないでいて",
+      "rubyHtml": "<ruby>宙<rt>ちゅう</rt></ruby>に<ruby>落<rt>お</rt></ruby>ちてったあの<ruby>花<rt>はな</rt></ruby>、<ruby>離<rt>はな</rt></ruby>れないでいて",
+      "zh": "在空中翻飛起舞最終墜入海中的那朵花（不要離開）"
+    },
+    {
+      "time": 143.93,
+      "scene": "outro",
+      "rawJp": "いつまでも消えない腕のあざ",
+      "rubyHtml": "いつまでも<ruby>消<rt>き</rt></ruby>えない<ruby>腕<rt>うで</rt></ruby>のあざ",
+      "zh": "臂上那道永不褪色的瘀痕"
+    },
+    {
+      "time": 146.93,
+      "scene": "outro",
+      "rawJp": "次第に影重ねた僕の体、離れないでいて",
+      "rubyHtml": "<ruby>次第<rt>しだい</rt></ruby>に<ruby>影<rt>かげ</rt></ruby><ruby>重<rt>かさ</rt></ruby>ねた<ruby>僕<rt>ぼく</rt></ruby>の<ruby>体<rt>からだ</rt></ruby>、<ruby>離<rt>はな</rt></ruby>れないでいて",
+      "zh": "我們如屍體般交疊的軀身（不要離開）"
+    },
+    {
+      "time": 151.67,
+      "scene": "outro",
+      "rawJp": "終わった後のドラマ",
+      "rubyHtml": "<ruby>終<rt>お</rt></ruby>わった<ruby>後<rt>あと</rt></ruby>のドラマ",
+      "zh": "至少最後還是笑著告別吧"
+    },
+    {
+      "time": 157.0,
+      "scene": "outro",
+      "type": "instrumental",
+      "label": "尾奏 Outro",
+      "rawJp": "...",
+      "zh": ""
+    }
+  ]
+}

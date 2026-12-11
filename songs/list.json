@@ -1,0 +1,163 @@
+[
+  {
+    "id": "yellow-ghost",
+    "title": "YELLOW GHOST",
+    "file": "songs/yellow-ghost.json",
+    "ytId": "hvZe_uu_u9A",
+    "status": "ready"
+  },
+  {
+    "id": "shunrai",
+    "title": "春雷",
+    "file": "songs/shunrai.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "kanden",
+    "title": "感電",
+    "file": "songs/kanden.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "yumeutsutsu",
+    "title": "ゆめうつつ",
+    "file": "songs/yumeutsutsu.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "cranberry-to-pancake",
+    "title": "クランベリーとパンケーキ",
+    "file": "songs/cranberry-to-pancake.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "shinigami",
+    "title": "死神",
+    "file": "songs/shinigami.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "flamingo",
+    "title": "Flamingo",
+    "file": "songs/flamingo.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "sayonara-mata-itsuka",
+    "title": "さよーならまたいつか！",
+    "file": "songs/sayonara-mata-itsuka.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "karasu",
+    "title": "烏",
+    "file": "songs/karasu.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "lady",
+    "title": "LADY",
+    "file": "songs/lady.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "melancholy-kitchen",
+    "title": "メランコリーキッチン",
+    "file": "songs/melancholy-kitchen.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "1991",
+    "title": "1991",
+    "file": "songs/1991.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "uchiage-hanabi",
+    "title": "打上花火",
+    "file": "songs/uchiage-hanabi.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "lemon",
+    "title": "Lemon",
+    "file": "songs/lemon.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "jane-doe",
+    "title": "JANE DOE",
+    "file": "songs/jane-doe.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "umi-no-yurei",
+    "title": "海の幽霊",
+    "file": "songs/umi-no-yurei.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "yotaka",
+    "title": "夜鷹",
+    "file": "songs/yotaka.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "loser",
+    "title": "LOSER",
+    "file": "songs/loser.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "gogo-yureisen",
+    "title": "ゴーゴー幽霊船",
+    "file": "songs/gogo-yureisen.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "bow-and-arrow",
+    "title": "BOW AND ARROW",
+    "file": "songs/bow-and-arrow.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "kick-back",
+    "title": "KICK BACK",
+    "file": "songs/kick-back.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "iris-out",
+    "title": "IRIS OUT",
+    "file": "songs/iris-out.json",
+    "ytId": "",
+    "status": "planned"
+  },
+  {
+    "id": "mayoeru-hitsuji",
+    "title": "迷える羊",
+    "file": "songs/mayoeru-hitsuji.json",
+    "ytId": "",
+    "status": "planned"
+  }
+]
