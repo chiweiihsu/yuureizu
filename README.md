@@ -1,4 +1,4 @@
-# 米津玄師日文歌詞學習站
+# Learning Japanese with Yonesan
 
 ## 資料夾結構
 - `index.html`：網站主程式（自動讀取 `songs/list.json` 與各首歌的 `.json`）
